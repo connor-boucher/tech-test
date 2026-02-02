@@ -6,13 +6,15 @@
                     <h4 class="m-0">Basket Items</h4>
                 </div>
                 <div class="col-6 text-end">
-                    <button class="btn btn-secondary">Clear Basket</button>
+                    <button id="clear-basket" class="btn btn-secondary">Clear Basket</button>
                 </div>
             </div>
 
         </div>
-        <div class="card-body">
-            @include('partials.basket-item')
-        </div>
+        @foreach ($items as $item)            
+            <div class="card-body">
+                @include('partials.basket-item')
+            </div>
+        @endforeach
     </div>
 </div>

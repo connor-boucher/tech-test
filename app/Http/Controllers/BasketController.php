@@ -1,0 +1,108 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use App\Models\Basket;
+use App\Models\Product;
+
+class BasketController extends Controller
+{
+    public function index()
+    {
+        // List all products
+        $products = Product::all();
+
+        // In production, filter by user
+        $items = Basket::where('user_id', null)->get();
+
+        return view('pages.home', compact('products', 'items'));
+    }
+
+    public function add(Request $request)
+    {
+        // In production, filter by user
+        $item = Basket::where('user_id', null)
+                      ->where('product_id', $request->product_id)
+                      ->first();
+
+        // If the item is in the basket, modify its value
+        if ($item) {
+            $request->quantity = $item->quantity + $request->quantity;
+            return $this->update($request);
+        }
+
+        // If the item isn't in the basket, add it
+        Basket::Create([
+            'user_id' => null,
+            'product_id' => $request->product_id,
+            'quantity' => $request->quantity,
+        ]);
+
+        return response()->json([
+            'status' => 'success',
+        ]);
+    }
+
+    public function update(Request $request)
+    {
+        // In production, filter by user
+        $item = Basket::where('user_id', null)
+                      ->where('product_id', $request->product_id)
+                      ->first();
+
+        // If no item is found, handle error
+        if (!$item) {
+            return response()->json([
+                'status'=> 'error',
+                'message' => 'item not in basket',
+            ]);
+        }
+
+        // Remove the item if 0 are left in basket
+        if ($item->quantity <= 0) {
+            $item->delete();
+        }
+
+        // Record most recent quantity changes in DB
+        $item->quantity = $request->quantity;
+        $item->save();
+
+        return response()->json([
+            'status'=> 'success',
+        ]);
+    }
+
+    public function delete(Request $request)
+    {
+        // In production, filter by user
+        $item = Basket::where('user_id', null)
+                      ->where('product_id', $request->product_id)
+                      ->first();
+
+        // If no item is found, handle error
+        if (!$item) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'item not in basket',
+            ]);
+        }
+
+        // Remove the item from the basket
+        $item->delete();
+
+        return response()->json([
+            'status'=> 'success',
+        ]);
+    }
+
+    public function clear(Request $request)
+    {
+        // In production, filter by user
+        Basket::where('user_id', null)->delete();
+
+        return response()->json([
+            'status' => 'success',
+        ]);
+    }
+}
