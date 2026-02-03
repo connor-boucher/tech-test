@@ -33,7 +33,7 @@ class BasketController extends Controller
         }
 
         // If the item isn't in the basket, add it
-        Basket::Create([
+        $item = Basket::create([
             'user_id' => null,
             'product_id' => $request->product_id,
             'quantity' => $request->quantity,
@@ -41,6 +41,8 @@ class BasketController extends Controller
 
         return response()->json([
             'status' => 'success',
+            'operation' => 'add',
+            'element' => view("partials.basket-item", compact("item"))->render(),
         ]);
     }
 
@@ -56,12 +58,17 @@ class BasketController extends Controller
             return response()->json([
                 'status'=> 'error',
                 'message' => 'item not in basket',
-            ]);
+            ], 400);
         }
 
         // Remove the item if 0 are left in basket
-        if ($item->quantity <= 0) {
+        if ($request->quantity <= 0) {
             $item->delete();
+            return response()->json([
+                'status'=> 'success',
+                'quantity' => 0,
+                'cost' => 0,
+            ]);
         }
 
         // Record most recent quantity changes in DB
@@ -70,6 +77,9 @@ class BasketController extends Controller
 
         return response()->json([
             'status'=> 'success',
+            'operation' => 'update',
+            'quantity' => $request->quantity,
+            'cost' => $item->product->cost,
         ]);
     }
 
@@ -85,7 +95,7 @@ class BasketController extends Controller
             return response()->json([
                 'status' => 'error',
                 'message' => 'item not in basket',
-            ]);
+            ], 400);
         }
 
         // Remove the item from the basket
