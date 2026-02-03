@@ -21,22 +21,28 @@ class BasketController extends Controller
 
     public function add(Request $request)
     {
+        // Server side validation
+        $validated = $request->validate([
+            'product_id'=> 'required|integer|min:0',
+            'quantity' => 'required|integer|min:0',
+        ]);
+
         // In production, filter by user
         $item = Basket::where('user_id', null)
-                      ->where('product_id', $request->product_id)
+                      ->where('product_id', $validated['product_id'])
                       ->first();
 
         // If the item is in the basket, modify its value
         if ($item) {
-            $request->quantity = $item->quantity + $request->quantity;
+            $request->quantity = $item->quantity + $validated['quantity'];
             return $this->update($request);
         }
 
         // If the item isn't in the basket, add it
         $item = Basket::create([
             'user_id' => null,
-            'product_id' => $request->product_id,
-            'quantity' => $request->quantity,
+            'product_id' => $validated['product_id'],
+            'quantity' => $validated['quantity'],
         ]);
 
         return response()->json([
@@ -48,9 +54,15 @@ class BasketController extends Controller
 
     public function update(Request $request)
     {
+        // Server side validation
+        $validated = $request->validate([
+            'product_id'=> 'required|integer|min:0',
+            'quantity' => 'required|integer|min:0',
+        ]);
+
         // In production, filter by user
         $item = Basket::where('user_id', null)
-                      ->where('product_id', $request->product_id)
+                      ->where('product_id', $validated['product_id'])
                       ->first();
 
         // If no item is found, handle error
@@ -62,7 +74,7 @@ class BasketController extends Controller
         }
 
         // Remove the item if 0 are left in basket
-        if ($request->quantity <= 0) {
+        if ($validated['quantity'] <= 0) {
             $item->delete();
             return response()->json([
                 'status'=> 'success',
@@ -72,22 +84,27 @@ class BasketController extends Controller
         }
 
         // Record most recent quantity changes in DB
-        $item->quantity = $request->quantity;
+        $item->quantity = $validated['quantity'];
         $item->save();
 
         return response()->json([
             'status'=> 'success',
             'operation' => 'update',
-            'quantity' => $request->quantity,
+            'quantity' => $item->quantity,
             'cost' => $item->product->cost,
         ]);
     }
 
     public function delete(Request $request)
     {
+        // Server side validation
+        $validated = $request->validate([
+            'product_id'=> 'required|integer|min:0',
+        ]);
+
         // In production, filter by user
         $item = Basket::where('user_id', null)
-                      ->where('product_id', $request->product_id)
+                      ->where('product_id', $validated['product_id'])
                       ->first();
 
         // If no item is found, handle error

@@ -9,7 +9,7 @@
                 </h4>
 
                 <div class="product input-group" data-id="{{ $product['id'] }}">
-                    <input type="text" class="quantity form-control" placeholder="Quantity">
+                    <input type="number" min="1" class="quantity form-control" placeholder="Quantity">
                     <div class="input-group-append">
                         <button class="add-to-basket btn btn-primary" type="button">Add</button>
                     </div>

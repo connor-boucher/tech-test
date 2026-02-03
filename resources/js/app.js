@@ -114,7 +114,7 @@ $(document).ready(() => {
                 updateItemCost(basketItem, data.cost, data.quantity);
 
                 // Delete the item if it is no longer in the basket
-                if (productQuantity == 0)
+                if (productQuantity <= 0)
                     deleteItemFromBasket(basketItem);
             }
         });
